@@ -1,0 +1,87 @@
+{#
+  LLM Wiki Toolkit — Universal Agent Instruction Template
+  This is a Jinja2 template. When initialized for a specific project,
+  project-specific context replaces the variable blocks.
+#}
+
+# LLM Wiki Project: {{ project_name }}
+
+This is an LLM-maintained research wiki built with the LLM Wiki Toolkit. You (the agent) are responsible for maintaining the **Wiki layer** — organizing raw sources into structured knowledge, auditing for quality, and executing reasoning tasks.
+
+## Architecture
+
+```
+raw/ ──→ wiki/ ──→ output/
+(read-only)  (you maintain this)  (your task outputs)
+```
+
+- **Raw (read-only)**: Converted Markdown from documents and web. Never edit.
+- **Wiki (LLM-maintained)**: Structured knowledge pages — summaries, entities, concepts, theories, comparisons.
+- **Schema (rules)**: `wiki/schema.yaml` — the structural rules governing all page types.
+- **Output**: Task results, papers, visualizations.
+
+## Wiki Directory
+
+```
+wiki/
+├── index.md          # Entry point — read this first in every session
+├── log.md            # Operation log
+├── schema.yaml       # Machine-readable structure rules (Skill 3)
+├── summaries/        # Book/paper/article summaries
+├── entities/         # People, works, institutions, organizations
+├── concepts/         # Abstract concepts, theories, events, methods
+├── theory/           # Multi-concept theoretical frameworks
+└── comparisons/      # Cross-entity/concept systematic comparisons
+```
+
+## Core Operations
+
+### Ingest (Skill 2) — Trigger: "ingest" / "process" / "整理"
+
+Follow the state machine: `READ_RAW → EXTRACT_CANDIDATES → LOAD_INDEX → ROUTE → UPDATE_BACKLINKS → UPDATE_INDEX → WRITE_LOG`
+
+Key rules:
+- Always read `wiki/index.md` before deciding which wiki pages to read
+- Apply admission policy before creating new pages
+- Maintain Wikipedia-level depth
+- Cross-link bidirectionally
+
+### Query — Natural language questions about the wiki
+
+Follow type-specific query paths:
+- **Entities**: entity page → relationship network → traverse to related entities → optionally concepts/summaries
+- **Concepts**: concept page → related concepts → theory (if applicable) → proposer → examples in summaries
+- **Theories**: theory page → core concepts (traverse each) → proposer → key works
+- **Summaries**: summary page → referenced entities/concepts
+
+### Audit (Skill 3) — Trigger: "audit" / "schema" / "check wiki health"
+
+Run structural compliance checks against `wiki/schema.yaml`. Report errors (missing required sections, forbidden content), warnings (low link counts, orphan pages), and suggest repairs.
+
+### Task Reasoning (Skill 5) — Trigger: "argue" / "compare" / "explain" / "research"
+
+Three-phase execution: PARSE + PLAN (constraints → index → path) → EXECUTE (walk path, ReAct only for discoveries) → SYNTHESIZE + FEEDBACK (output + wiki updates)
+
+## Admission Policy
+
+Before creating any new page, evaluate:
+1. **Reusability**: Will this knowledge be referenced by multiple other pages?
+2. **Centrality**: Is this essential to understanding the domain?
+3. **Information sufficiency**: Is there enough substantive content?
+4. **Page vs. section**: Would this be better as a section in an existing page?
+
+## Quality Rules
+
+- Do not edit raw files
+- Every entity must have a Relationship Network section
+- Every concept must have at least one few-shot example
+- Every summary must have a Narrative Structure section
+- Do not include thesis-specific sections in wiki pages
+- Cross-link bidirectionally
+- Trace claims to sources with evidence anchors
+
+{% if domain_context %}
+## Domain Context
+
+{{ domain_context }}
+{% endif %}

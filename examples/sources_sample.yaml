@@ -1,0 +1,20 @@
+# Sample source recipe for llm-wiki acquire
+# Copy and customize for your domain.
+
+sources:
+  - name: wikipedia_seed
+    type: wikipedia
+    lang: en
+    pages:
+      - Pierre Bourdieu
+      - Cultural capital
+      - Field theory
+
+  - name: web_pages
+    type: urls
+    urls:
+      - https://example.com/article
+
+  - name: local_folder
+    type: local
+    path: ./my_sources

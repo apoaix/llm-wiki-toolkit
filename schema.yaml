@@ -1,0 +1,158 @@
+# LLM Wiki Schema — Machine-readable wiki structure specification
+# Used by Skill 3 audit engine to validate page compliance.
+# Companion to schema.md (human-readable version).
+
+page_types:
+
+  summary:
+    path: summaries/
+    description: "A holistic text (book, paper, long-form article) with logical structure"
+    admission_criteria:
+      - "Has background → argument → evidence structure"
+      - "Not a reference entry or scattered notes"
+    required_frontmatter:
+      - type
+      - source
+      - domain
+      - author
+      - year
+    optional_frontmatter:
+      - tags
+      - language
+    required_sections:
+      - "元信息 / Metadata"
+      - "内容概述 / Overview"
+      - "故事链梳理 / Narrative Structure"
+    forbidden_sections:
+      - "与论文关联 / Thesis Connection"
+    min_wikilinks: 2
+    min_chars: 2000
+
+  entity:
+    path: entities/
+    description: "A concrete existent — person, artwork, institution, organization — with clear temporal/spatial coordinates"
+    admission_criteria:
+      - "Has definite time/space location"
+      - "Not an abstract concept"
+    required_frontmatter:
+      - type
+      - entity_type
+      - domain
+      - aliases
+      - related_entities
+    required_sections:
+      - "基本信息 / Basic Information"
+      - "关系网络 / Relationship Network"
+      - "参考文献 / References"
+    optional_sections:
+      - "生平/历史 / History"
+      - "主要贡献 / Key Contributions"
+      - "影响与遗产 / Legacy"
+      - "外部链接 / External Links"
+    forbidden_sections:
+      - "与论文关联 / Thesis Connection"
+    forbidden_content:
+      - "Value judgments (正面教材/反面教材, good/bad, correct/wrong)"
+    min_wikilinks: 2
+    min_chars: 1500
+
+  concept:
+    path: concepts/
+    description: "An abstract concept — theory, event, institution, style, method — not expressible as entity"
+    admission_criteria:
+      - "Is abstract and reusable across multiple sources"
+      - "Cannot be expressed as an entity"
+    required_frontmatter:
+      - type
+      - domain
+      - parent_concepts
+      - related_concepts
+    required_sections:
+      - "定义与核心特征 / Definition & Core Features"
+      - "参考文献 / References"
+    required_content:
+      - "At least 1 few-shot example (marked with **Few-shot:**)"
+    optional_sections:
+      - "历史背景 / Historical Background"
+      - "在各文献中的展开 / Across Sources"
+      - "与其他概念的关系 / Related Concepts"
+    forbidden_sections:
+      - "与论文关联 / Thesis Connection"
+      - "在论文中的运用 / Thesis Application"
+    min_wikilinks: 2
+    min_examples: 1
+    min_chars: 1500
+
+  theory:
+    path: theory/
+    description: "A knowledge system organizing multiple concepts with logical structure"
+    admission_criteria:
+      - "Organizes ≥2 concepts into a coherent framework"
+      - "Has a recognized name in academic literature"
+    required_frontmatter:
+      - type
+      - domain
+      - core_concepts
+      - proposer
+      - key_works
+    required_sections:
+      - "概述 / Overview"
+      - "核心概念体系 / Core Concept System"
+      - "参考文献 / References"
+    optional_sections:
+      - "理论架构 / Theoretical Framework"
+      - "历史背景 / Historical Background"
+      - "应用与批判 / Applications & Critique"
+    min_core_concepts: 2
+    min_chars: 2000
+
+  comparison:
+    path: comparisons/
+    description: "Systematic comparison of ≥2 entities or concepts"
+    admission_criteria:
+      - "Compares ≥2 subjects across defined dimensions"
+      - "Not a single-subject exposition"
+    required_frontmatter:
+      - type
+      - compare
+      - dimensions
+    required_sections:
+      - "对比表 / Comparison Table"
+      - "分析 / Analysis"
+      - "参考文献 / References"
+    min_chars: 1000
+
+# Additional page types for domain extension
+extensible_types:
+  - datasets
+  - methods
+  - events
+  - projects
+
+# Global quality gates
+global:
+  forbidden_sections:
+    - "与论文关联"
+    - "Thesis Connection"
+    - "在论文中的角色"
+    - "Thesis Role"
+  min_frontmatter_fields: 3
+  naming_convention: "lowercase_english_underscored.md"
+  cross_link_format: "[[path/without/.md]]"
+
+# Audit severity levels
+audit:
+  error:
+    - missing_required_section
+    - missing_required_frontmatter
+    - forbidden_section_present
+    - wrong_page_type_path
+  warning:
+    - low_wikilink_count
+    - low_char_count
+    - no_backlinks
+    - index_not_updated
+  info:
+    - optional_section_missing
+    - few_sources
+    - stale_page
